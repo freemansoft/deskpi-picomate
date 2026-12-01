@@ -4,23 +4,23 @@ The simplest way to run any of these demos is to copy them to the Pico under the
 
 ## Prerequeisites
 
-1. A PicoMate
-2. A Pico RP2040 or RP2040W running CircuitPython
+1. A PicoMate _if you can find one_
+2. A [Pico RP2040](https://circuitpython.org/board/raspberry_pi_pico/) or [Pico 2 RP2040W](https://circuitpython.org/board/raspberry_pi_pico_w/) running Adafruit CircuitPython. A Pico 2 should also work.
 3. The Adafruit provided library assicated with the version of CircuitPython
 4. A terminal window that can connnect to a serial port to see the log output
 
-## i2C
+## i2C connections on the PicoMate
 
-This setup uses two I2C buses.
+The PicoMate uses two I2C buses in its default un-clipped configuration. The sample code assumes this configuration.
 
 * I2C0 for the OLED
 * I2C1 for the other for the sensors.
 
-## pc gadget usage
+## pc gadget usage - Adafruit Blinka and U2IF
 
-Portions of the Picomate also work when the Pico is loaded with U2IF peripheral firmware
+Some of the samples can be as Blinka host python code when the Pico 2040 on the PicoMate is loaded with [U2IF peripheral firmware](https://github.com/adafruit/u2if). Firmware is **not** available for the RP2350 Pico 2.
 
-### Host Python / Blinka software installation
+### Host Python / Adafruit Blinka software installation
 
 Blinka is a set of CircuitPython libraries that lets you run CircuitPython on a laptop or desktop that communicates over a link to a CircuitPython device
 
@@ -40,15 +40,18 @@ pip3 install --upgrade hidapi
 pip3 install --upgrade adafruit-blinka
 ```
 
-### UTIF setup
+### U2IF environment setup on the host
 
-Some of these work with U2IF.  You'll need to tell Blinka you are using U2IF
+Some of these can be run on the host against a 2040 running U2IF firmware.  You'll need to tell Adafruit Blinka you are using U2IF.
 
-> If you are using U2IF then
-> MANDATORY
-> Linux export BLINKA_MCP2221=1
-> Powershell $env:BLINKA_MCP2221=1
-> or
->   Linux export BLINKA_U2IF=1
->   Powershell $env:BLINKA_U2IF=1
->
+If you are using Blinka then it is **mandatory** that you set a variable to tell it which BLINKA driver to use.  That depends on the target device.  For our use case with a pico 2040 on the deskmate
+
+* Linux `export BLINKA_U2IF=1`
+* Powershell `$env:BLINKA_U2IF=1`
+
+### Gratuitous over sharing about Blinka
+
+The same code would run outside the Pico2040 environment using an MCP2221 port expander
+
+* Linux `export BLINKA_MCP2221=1`
+* Powershell `$env:BLINKA_MCP2221=1`
