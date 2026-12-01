@@ -1,0 +1,24 @@
+# requirements.txt for u2if running blinka on a PC or mac
+
+adafruit-blinka
+hidapi
+adafruit-platformdetect
+adafruit-circuitpython-register
+
+I2C for U2IF testing
+# IMU LSM6DS3TR
+adafruit-circuitpython-lsm6ds
+
+# there is no circuit python for the LTR-381rGB so no blinka support for it,
+# but the LSM6DS is supported by the LTR-381rGB library so we can use that to get readings from the sensor
+# adafruit-circuitpython-ltr381rgb
+
+#magnamometer MMC5603NJ
+adafruit-circuitpython-mmc56x3
+
+# OLED display not usable because on a bus not supported by u2if have to clip off and move
+adafruit-circuitpython-ssd1306
+
+# temp and humdidity sensor SHT30
+adafruit-circuitpython-sht31d
+
