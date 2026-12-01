@@ -46,10 +46,10 @@ pip3 install --upgrade -r requirements.txt
 
 ### U2IF hardwired I2C0 misalignment
 
-| I2C  | PicoMate (SDA/SCL) | U2IF (SDA/SCL) | Impact     | Attached |
-| ---- | ------------------ | -------------- | ---------- | -------- |
-| I2C0 | GP16/GP17          | GP04/GP05      | Cannot Use | Display  |
-| I2C1 | GP14/GP15          | GP14/GP15      | Can Use    | Sensors  |
+| I2C  | PicoMate (SDA/SCL) | U2IF (SDA/SCL) | Impact     | Attached | Connector |
+| ---- | ------------------ | -------------- | ---------- | -------- | --------- |
+| I2C0 | GP16/GP17          | GP04/GP05      | Cannot Use | Display  | 7         |
+| I2C1 | GP14/GP15          | GP14/GP15      | Can Use    | Sensors  | 6         |
 
 [Connector Map](https://deskpi.com/cdn/shop/products/DP-0012-1_18b4e1d3-c17d-4961-95e7-2b7d245308f3.jpg?v=1670480907)
 
@@ -58,6 +58,15 @@ To use the display with Blinka you'd have to break off the display and plug it i
 - GP04/GP05 is connector 3 on the pico island connector map - unused - the place the display needs to be plugged in.
 - GP16/GP17 is connector 7 on the pico island connector map - the default bus for the display
 - GP14/GP15 is connector 6 on the pico island connector map - the default bus for the sensors
+
+### U2IF SPI
+
+All of the connectors have 2 GPIO. Two connectors would be required for 4 GPIO for SPI
+
+| SPI  | PicoMate | U2IF (CLK/MOSI/MSIO/CS1/CS2) | Impact  | Attached | Connector (CS1) |
+| ---- | -------- | ---------------------------- | ------- | -------- | --------------- |
+| SPI1 | N/A      | GP10/GP11/GP12/GP13/----     | Can Use | N/A      | 4,5             |
+| SPI0 | N/A      | GP18/GP19/GP16/GP17/GP20     | I2C0    | N/A      | 7,8             |
 
 ### U2IF environment setup on the host
 

@@ -21,6 +21,8 @@ sensor.direction = digitalio.Direction.INPUT
 sensor.pull = digitalio.Pull.DOWN
 
 last_value = sensor.value
+print("motion initial value: ", last_value)
+
 while True:
     new_value = sensor.value
     if last_value != new_value:
