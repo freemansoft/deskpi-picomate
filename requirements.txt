@@ -22,3 +22,6 @@ adafruit-circuitpython-ssd1306
 # temp and humdidity sensor SHT30
 adafruit-circuitpython-sht31d
 
+# RGB single pixel neopixel
+adafruit-circuitpython-neopixel
+

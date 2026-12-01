@@ -1,6 +1,6 @@
 # CircuitPython code for the DeskPi PicoMate
 
-The simplest way to run any of these demos is to copy them to the Pico under the name main.py.  CircuitPython will immediately run any file called main.py whenever it is updated.
+The simplest way to run any of these demos is to copy them to the Pico under the name main.py. CircuitPython will immediately run any file called main.py whenever it is updated.
 
 ## Prerequeisites
 
@@ -11,14 +11,14 @@ The simplest way to run any of these demos is to copy them to the Pico under the
 
 ## copying the programs
 
-Copy the desired program over to be the `code.py` and install any required libraries onto the device when it is mounted as something like `CIRCUITPY`.  The environment will reload and run `code.py` as soon as the copy ends
+Copy the desired program over to be the `code.py` and install any required libraries onto the device when it is mounted as something like `CIRCUITPY`. The environment will reload and run `code.py` as soon as the copy ends
 
 ## i2C connections on the PicoMate
 
 The PicoMate uses two I2C buses in its default un-clipped configuration. The sample code assumes this configuration.
 
-* I2C0 for the OLED
-* I2C1 for the other for the sensors.
+- I2C0 for the OLED
+- I2C1 for the other for the sensors.
 
 ## pc gadget usage - Adafruit Blinka and U2IF
 
@@ -46,15 +46,24 @@ pip3 install --upgrade -r requirements.txt
 
 ### U2IF hardwired I2C0 misalignment
 
-U2IF uses GP4/GP5 as I2C0 which is non standard and does not align with the PicoMate usage of GP17/GP17. this means the display is unavaialble if used in the default (unsnapped configuration)
+| I2C  | PicoMate (SDA/SCL) | U2IF (SDA/SCL) | Impact     | Attached |
+| ---- | ------------------ | -------------- | ---------- | -------- |
+| I2C0 | GP16/GP17          | GP04/GP05      | Cannot Use | Display  |
+| I2C1 | GP14/GP15          | GP14/GP15      | Can Use    | Sensors  |
 
-U2IF uses GP14/GP15 as I2C1 which is the bus all the sensors are on. This means you can use the U2IF with the sensors in the default position.
+[Connector Map](https://deskpi.com/cdn/shop/products/DP-0012-1_18b4e1d3-c17d-4961-95e7-2b7d245308f3.jpg?v=1670480907)
+
+To use the display with Blinka you'd have to break off the display and plug it into connector 3
+
+- GP04/GP05 is connector 3 on the pico island connector map - unused - the place the display needs to be plugged in.
+- GP16/GP17 is connector 7 on the pico island connector map - the default bus for the display
+- GP14/GP15 is connector 6 on the pico island connector map - the default bus for the sensors
 
 ### U2IF environment setup on the host
 
-Some of these can be run on the host against a 2040 running U2IF firmware.  You'll need to tell Adafruit Blinka you are using U2IF as the target device
+Some of these can be run on the host against a 2040 running U2IF firmware. You'll need to tell Adafruit Blinka you are using U2IF as the target device
 
-If you are using Blinka then it is **mandatory** that you set a variable to tell it which BLINKA driver to use.  That depends on the target device.  For our use case with a pico 2040 on the deskmate
+If you are using Blinka then it is **mandatory** that you set a variable to tell it which BLINKA driver to use. That depends on the target device. For our use case with a pico 2040 on the deskmate
 
-* Linux `export BLINKA_U2IF=1`
-* Powershell `$env:BLINKA_U2IF=1`
+- Linux `export BLINKA_U2IF=1`
+- Powershell `$env:BLINKA_U2IF=1`
