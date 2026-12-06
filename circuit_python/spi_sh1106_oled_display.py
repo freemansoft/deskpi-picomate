@@ -117,6 +117,10 @@ class SH1106_SPI(adafruit_framebuf.FrameBuffer):
 
     def init_display(self):
         """SH1106 power up sequence"""
+        # NOPs flush any half received command left over from power up noise.
+        # RES is tied high on some modules so the chip never gets a clean reset.
+        self.write_cmd(0xE3)
+        self.write_cmd(0xE3)
         self.write_cmd(
             0xAE,  # display off
             0xD5, 0x80,  # clock divide / oscillator
@@ -176,10 +180,16 @@ def find_font(name="font5x8.bin"):
 
 FONT = find_font()
 
+# Drive CS high (deselected) before SPI starts. Otherwise CS floats after power up
+# and the display can latch clock noise from the SPI pin setup as data,
+# which garbles the init commands and shows up as a vertically shifted image.
+cs_io = digitalio.DigitalInOut(CS_PIN)
+cs_io.switch_to_output(value=True)
+dc_io = digitalio.DigitalInOut(DC_PIN)
+dc_io.switch_to_output(value=False)
+
 # SPI1 is selected by using GP10 as the clock pin
 spi1 = busio.SPI(clock=SPI_CLOCK_PIN, MOSI=SPI_MOSI_PIN, MISO=SPI_MISO_PIN)
-cs_io = digitalio.DigitalInOut(CS_PIN)
-dc_io = digitalio.DigitalInOut(DC_PIN)
 reset_io = digitalio.DigitalInOut(RESET_PIN) if RESET_PIN else None  # pylint: disable=invalid-name
 
 display = SH1106_SPI(
