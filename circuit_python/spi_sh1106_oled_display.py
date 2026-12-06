@@ -18,6 +18,15 @@
 #   GP01  DC    data / command
 #   GP00  RES   reset - can be tied to 3.3V instead, set RESET_PIN = None
 #
+# Reset
+#   Wiring RES to a GPIO (RESET_PIN) is recommended. The program pulses it low at
+#   startup, so the display always starts from a clean state.
+#   If RES is tied to 3.3V the display never gets a clean reset, and the first run
+#   after power up can come up shifted vertically. Two workarounds cover that case:
+#   - CS is driven high before SPI starts, so pin setup noise isn't read as data
+#   - two NOP commands are sent before the init sequence to flush partial commands
+#   Both are harmless when RES is wired, so they stay in either way.
+#
 # Some boards save a pin by using the MISO pin as DC,
 # since a display never sends data back over SPI.
 # This example doesn't do that. MISO stays assigned to SPI1 and DC uses its own GPIO (GP01).
