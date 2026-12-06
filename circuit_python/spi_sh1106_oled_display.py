@@ -18,7 +18,8 @@
 #   GP01  DC    data / command
 #   RES   tied to 3.3V on the Inland module - set RESET_PIN below if you wire it to a GPIO instead
 #
-# Some boards save a pin by using the MISO pin as DC, since a display never sends data back over SPI.
+# Some boards save a pin by using the MISO pin as DC,
+# since a display never sends data back over SPI.
 # This example doesn't do that. MISO stays assigned to SPI1 and DC uses its own GPIO (GP01).
 #
 # The SH1106 is not supported by adafruit_ssd1306. It only does page addressing
