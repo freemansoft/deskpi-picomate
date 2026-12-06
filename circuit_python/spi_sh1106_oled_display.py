@@ -16,7 +16,7 @@
 #   GP12  MISO  (SPI1 RX)  not used by the display
 #   GP13  CS    chip select
 #   GP01  DC    data / command
-#   RES   tied to 3.3V on the Inland module - set RESET_PIN below if you wire it to a GPIO instead
+#   GP00  RES   reset - can be tied to 3.3V instead, set RESET_PIN = None
 #
 # Some boards save a pin by using the MISO pin as DC,
 # since a display never sends data back over SPI.
@@ -57,7 +57,7 @@ SPI_MOSI_PIN = board.GP11
 SPI_MISO_PIN = board.GP12
 CS_PIN = board.GP13
 DC_PIN = board.GP1
-RESET_PIN = None  # RES is tied to 3.3V. Set to a board.GPxx pin if RES is wired to a GPIO
+RESET_PIN = board.GP0  # set to None if RES is tied to 3.3V instead of a GPIO
 # Moves the image up this many pixel rows, wrapping around at 64.
 # If the image is shifted down N rows set this to N. If that makes it worse use 64 - N
 ROW_OFFSET = 0

@@ -84,7 +84,9 @@ The display bundled with the PicoMate can't be used with U2IF where it is mounte
 | -           | GP12     | SPI1 MISO - not used by the display      |
 | CS          | GP13     | chip select                              |
 | DC          | GP01     | data / command                           |
-| RES         | 3.3V     | tied high, no reset GPIO needed          |
+| RES         | GP00     | reset - can tie to 3.3V, see below       |
+
+RES can be tied to 3.3V with `RESET_PIN = None`, but then the display gets no clean reset. It can come up shifted vertically on the first run after power up. Wiring RES to GP00 lets the program reset the display on every start.
 
 Some boards save a pin by using the MISO pin as DC, since a display never sends data back over SPI. This example doesn't do that: MISO stays assigned to SPI1 and DC has its own GPIO.
 
