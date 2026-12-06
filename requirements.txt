@@ -5,7 +5,7 @@ hidapi
 adafruit-platformdetect
 adafruit-circuitpython-register
 
-I2C for U2IF testing
+# I2C for U2IF testing
 # IMU LSM6DS3TR
 adafruit-circuitpython-lsm6ds
 
