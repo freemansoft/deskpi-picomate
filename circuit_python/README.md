@@ -86,6 +86,8 @@ The display bundled with the PicoMate can't be used with U2IF where it is mounte
 | DC          | GP01     | data / command                           |
 | RES         | 3.3V     | tied high, no reset GPIO needed          |
 
+Some boards save a pin by using the MISO pin as DC, since a display never sends data back over SPI. This example doesn't do that: MISO stays assigned to SPI1 and DC has its own GPIO.
+
 `adafruit_ssd1306` doesn't support the SH1106, so the program includes a small `adafruit_framebuf` based driver. The Inland module needs `ROW_OFFSET = 0` and `COL_OFFSET = 2`. Other SH1106 panels may need different values.
 
 ### U2IF environment setup on the host
