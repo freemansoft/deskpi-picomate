@@ -63,10 +63,32 @@ To use the display with Blinka you'd have to break off the display and plug it i
 
 All of the connectors have 2 GPIO. Two connectors would be required for 4 GPIO for SPI
 
-| SPI  | PicoMate | U2IF (CLK/MOSI/MSIO/CS1/CS2) | Impact  | Attached | Connector (CS1) |
-| ---- | -------- | ---------------------------- | ------- | -------- | --------------- |
-| SPI1 | N/A      | GP10/GP11/GP12/GP13/----     | Can Use | N/A      | 4,5             |
-| SPI0 | N/A      | GP18/GP19/GP16/GP17/GP20     | I2C0    | N/A      | 7,8             |
+| SPI  | PicoMate | U2IF (CLK/MOSI/MISO/CS1/CS2).  | DC   | Impact  | Attached | Connector (CS1) |
+| ---- | -------- | ------------------------------ | ---- | ------- | -------- | --------------- |
+| SPI1 | N/A      | GP10 GP11 GP12 GP13 ----       | GP01 | Can Use | N/A      | 1,4,5           |
+| SPI0 | N/A      | GP18 GP19 ~~GP16~~ GP17 GP20 - | GP16 | I2C0    | N/A      | 7,8             |
+
+GP01 is just a choice as it is available on my Pico board.
+GP16 should be MISO but that isn't used for display so they retasked to GP16
+
+### External SPI display for U2IF
+
+The display bundled with the PicoMate can't be used with U2IF where it is mounted. It is wired to GP16/GP17, and the U2IF firmware only drives its buses on fixed pins (see the I2C0 table above). An external display on U2IF's SPI1 pins avoids clipping off and moving the bundled one.
+
+[spi_sh1106_oled_display.py](spi_sh1106_oled_display.py) drives an Inland 1.3" 128x64 monochrome SH1106 OLED module on SPI1. It runs both on the Pico under CircuitPython and on the host with Blinka + U2IF.
+
+| Display pin | Pico pin | Notes                                    |
+| ----------- | -------- | ---------------------------------------- |
+| SCK / CLK   | GP10     | SPI1 clock - selects SPI1 on U2IF        |
+| SDA / DIN   | GP11     | SPI1 MOSI                                |
+| -           | GP12     | SPI1 MISO - not used by the display      |
+| CS          | GP13     | chip select                              |
+| DC          | GP01     | data / command                           |
+| RES         | 3.3V     | tied high, no reset GPIO needed          |
+
+Some boards save a pin by using the MISO pin as DC, since a display never sends data back over SPI. This example doesn't do that: MISO stays assigned to SPI1 and DC has its own GPIO.
+
+`adafruit_ssd1306` doesn't support the SH1106, so the program includes a small `adafruit_framebuf` based driver. The Inland module needs `ROW_OFFSET = 0` and `COL_OFFSET = 2`. Other SH1106 panels may need different values.
 
 ### U2IF environment setup on the host
 
