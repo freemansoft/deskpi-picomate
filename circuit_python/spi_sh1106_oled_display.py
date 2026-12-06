@@ -16,7 +16,16 @@
 #   GP12  MISO  (SPI1 RX)  not used by the display
 #   GP13  CS    chip select
 #   GP01  DC    data / command
-#   RES   tied to 3.3V on the Inland module - set RESET_PIN below if you wire it to a GPIO instead
+#   GP00  RES   reset - can be tied to 3.3V instead, set RESET_PIN = None
+#
+# Reset
+#   Wiring RES to a GPIO (RESET_PIN) is recommended. The program pulses it low at
+#   startup, so the display always starts from a clean state.
+#   If RES is tied to 3.3V the display never gets a clean reset, and the first run
+#   after power up can come up shifted vertically. Two workarounds cover that case:
+#   - CS is driven high before SPI starts, so pin setup noise isn't read as data
+#   - two NOP commands are sent before the init sequence to flush partial commands
+#   Both are harmless when RES is wired, so they stay in either way.
 #
 # Some boards save a pin by using the MISO pin as DC,
 # since a display never sends data back over SPI.
@@ -57,7 +66,7 @@ SPI_MOSI_PIN = board.GP11
 SPI_MISO_PIN = board.GP12
 CS_PIN = board.GP13
 DC_PIN = board.GP1
-RESET_PIN = None  # RES is tied to 3.3V. Set to a board.GPxx pin if RES is wired to a GPIO
+RESET_PIN = board.GP0  # set to None if RES is tied to 3.3V instead of a GPIO
 # Moves the image up this many pixel rows, wrapping around at 64.
 # If the image is shifted down N rows set this to N. If that makes it worse use 64 - N
 ROW_OFFSET = 0
@@ -117,6 +126,10 @@ class SH1106_SPI(adafruit_framebuf.FrameBuffer):
 
     def init_display(self):
         """SH1106 power up sequence"""
+        # NOPs flush any half received command left over from power up noise.
+        # RES is tied high on some modules so the chip never gets a clean reset.
+        self.write_cmd(0xE3)
+        self.write_cmd(0xE3)
         self.write_cmd(
             0xAE,  # display off
             0xD5, 0x80,  # clock divide / oscillator
@@ -176,10 +189,16 @@ def find_font(name="font5x8.bin"):
 
 FONT = find_font()
 
+# Drive CS high (deselected) before SPI starts. Otherwise CS floats after power up
+# and the display can latch clock noise from the SPI pin setup as data,
+# which garbles the init commands and shows up as a vertically shifted image.
+cs_io = digitalio.DigitalInOut(CS_PIN)
+cs_io.switch_to_output(value=True)
+dc_io = digitalio.DigitalInOut(DC_PIN)
+dc_io.switch_to_output(value=False)
+
 # SPI1 is selected by using GP10 as the clock pin
 spi1 = busio.SPI(clock=SPI_CLOCK_PIN, MOSI=SPI_MOSI_PIN, MISO=SPI_MISO_PIN)
-cs_io = digitalio.DigitalInOut(CS_PIN)
-dc_io = digitalio.DigitalInOut(DC_PIN)
 reset_io = digitalio.DigitalInOut(RESET_PIN) if RESET_PIN else None  # pylint: disable=invalid-name
 
 display = SH1106_SPI(
