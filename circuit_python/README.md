@@ -29,7 +29,7 @@ Some of the samples can be run as Blinka host python code when the Pico on the P
 Pico 2 support is in [adafruit/u2if#32](https://github.com/adafruit/u2if/pull/32). Until it is merged and released, build the firmware yourself from that PR's branch with `-DBOARD=PICO2`, or download `u2if_pico2.uf2` from the `firmware_uf2s` artifact of [this CI run](https://github.com/freemansoft/adafruit-u2if/actions/runs/50568653437). Downloading an artifact needs a GitHub login, and GitHub deletes artifacts after 90 days.
 
 - The Pico 2 uses the same pins and the same USB VID/PID as the Pico. Blinka sees it as a `PICO_U2IF` board, so nothing changes on the host. The USB product name is "Pico 2 U2IF".
-- The NeoPixel + I2C sensor test ([blinka_u2if_i2c_unicornhat.py](blinka_u2if_i2c_unicornhat.py)) and the SPI display ([spi_sh1106_oled_display.py](spi_sh1106_oled_display.py)) pass on a Pico 2 in a PicoMate: 107 ms per NeoPixel frame, and 0 I2C errors in 100 rounds of sensor reads.
+- The NeoPixel + I2C sensor test ([blinka_u2if_i2c_unicornhat.py](blinka_u2if_i2c_unicornhat.py)) and the SPI display ([spi_sh1106_oled_display.py](spi_sh1106_oled_display.py)) pass on a Pico 2 in a PicoMate with 0 I2C errors in 100 rounds. Benchmarked against a Pico on the same U2IF build and Blinka, the Pico 2 is as fast or slightly faster: the same HID round trips (about 2.2 ms) and NeoPixel rate (about 153 frames/s), and about 6% faster on a 115,200-byte SPI write.
 - RP2350 erratum E9: once a pin has been high, its internal pull-down can't pull it low. Use an external pull-down (8.2 kΩ or less) for an input that needs one. Pull-ups work normally.
 - Use the plain Pico 2, not the Pico 2 W. Its wireless chip uses GP23-GP25 and GP29.
 
