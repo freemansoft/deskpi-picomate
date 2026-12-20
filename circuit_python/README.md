@@ -5,7 +5,7 @@ The simplest way to run any of these demos is to copy them to the Pico under the
 ## Prerequeisites
 
 1. A PicoMate _if you can find one_
-2. A [Pico RP2040](https://circuitpython.org/board/raspberry_pi_pico/) or [Pico 2 RP2040W](https://circuitpython.org/board/raspberry_pi_pico_w/) running Adafruit CircuitPython. A Pico 2 should also work.
+2. A [Pico RP2040](https://circuitpython.org/board/raspberry_pi_pico/) or [Pico W RP2040](https://circuitpython.org/board/raspberry_pi_pico_w/) running Adafruit CircuitPython. A [Pico 2 RP2350](https://circuitpython.org/board/raspberry_pi_pico2/) should also work.
 3. The Adafruit provided library assicated with the version of CircuitPython
 4. A terminal window that can connnect to a serial port to see the log output
 
@@ -22,7 +22,16 @@ The PicoMate uses two I2C buses in its default un-clipped configuration. The sam
 
 ## pc gadget usage - Adafruit Blinka and U2IF
 
-Some of the samples can be as Blinka host python code when the Pico 2040 on the PicoMate is loaded with [U2IF peripheral firmware](https://github.com/adafruit/u2if). U2IF Firmware is **not** available for the RP2350 Pico 2 so this is RP2040 only.
+Some of the samples can be run as Blinka host python code when the Pico on the PicoMate is loaded with [U2IF peripheral firmware](https://github.com/adafruit/u2if). This works with an RP2040 Pico, and with an RP2350 Pico 2 once U2IF has Pico 2 support.
+
+### Pico 2 (RP2350) and U2IF
+
+Pico 2 support is in [adafruit/u2if#32](https://github.com/adafruit/u2if/pull/32). Until it is merged and released, build the firmware yourself from that PR's branch with `-DBOARD=PICO2`, or download `u2if_pico2.uf2` from the `firmware_uf2s` artifact of [this CI run](https://github.com/freemansoft/adafruit-u2if/actions/runs/50568653437). Downloading an artifact needs a GitHub login, and GitHub deletes artifacts after 90 days.
+
+- The Pico 2 uses the same pins and the same USB VID/PID as the Pico. Blinka sees it as a `PICO_U2IF` board, so nothing changes on the host. The USB product name is "Pico 2 U2IF".
+- The NeoPixel + I2C sensor test ([blinka_u2if_i2c_unicornhat.py](blinka_u2if_i2c_unicornhat.py)) and the SPI display ([spi_sh1106_oled_display.py](spi_sh1106_oled_display.py)) pass on a Pico 2 in a PicoMate, at the same speed as on the Pico.
+- RP2350 erratum E9: once a pin has been high, its internal pull-down can't pull it low. Use an external pull-down (8.2 kΩ or less) for an input that needs one. Pull-ups work normally.
+- Use the plain Pico 2, not the Pico 2 W. Its wireless chip uses GP23-GP25 and GP29.
 
 Read the notes in [requirements.txt](../requirements.txt) to find out which I2C sensors work.
 
@@ -94,9 +103,11 @@ Some boards save a pin by using the MISO pin as DC, since a display never sends 
 
 ### U2IF environment setup on the host
 
-Some of these can be run on the host against a 2040 running U2IF firmware. You'll need to tell Adafruit Blinka you are using U2IF as the target device
+Some of these can be run on the host against a Pico or Pico 2 running U2IF firmware. You'll need to tell Adafruit Blinka you are using U2IF as the target device.
 
-If you are using Blinka then it is **mandatory** that you set a variable to tell it which BLINKA driver to use. That depends on the target device. For our use case with a pico 2040 on the deskmate
+Connect only one U2IF board at a time. Blinka opens the first one it finds, so with two connected it may talk to the wrong one.
+
+If you are using Blinka then it is **mandatory** that you set a variable to tell it which BLINKA driver to use. That depends on the target device. For our use case with a Pico or Pico 2 on the PicoMate
 
 - Linux `export BLINKA_U2IF=1`
 - Powershell `$env:BLINKA_U2IF=1`
